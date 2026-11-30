@@ -2,6 +2,7 @@
 // the question, which the page then sends to the chat like any typed one. The audio is never stored or logged.
 // Uses the chat's GROQ_API_KEY and the same origin check and limits (counted separately, under "hear").
 import { json, allowedOrigin, visitor, withinLimits } from './_guard.js';
+import { paused } from './_conduct.js';
 import { distance, words } from './_text.js';
 
 const MODEL = process.env.GROQ_WHISPER_MODEL || 'whisper-large-v3-turbo';
@@ -47,6 +48,7 @@ export async function POST(request) {
   if (!audio?.byteLength) return json({ error: 'bad request' }, 400);
   if (audio.byteLength > MAX_BYTES) return json({ error: 'too long' }, 413); // content-length can be left out
 
+  if (await paused(visitor(request))) return json({ error: 'busy' }, 429); // a paused visitor's voice isn't transcribed either
   try {
     if (!(await withinLimits(visitor(request), 'hear'))) return json({ error: 'busy' }, 429);
   } catch (err) {

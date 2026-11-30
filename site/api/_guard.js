@@ -40,7 +40,8 @@ export async function redis(commands) {
 }
 
 // Counts this visitor's requests of one kind this minute and today, and the whole site's today, in one round trip.
-export async function withinLimits(ip, kind = 'ask') {
+// Returns which limit was passed ('visitor' or 'site'), or '' when there's room, so a busy day isn't blamed on them.
+export async function limitHit(ip, kind = 'ask') {
   const who = await hash(ip); // the address itself is never stored
   const minute = Math.floor(Date.now() / 60000);
   const day = new Date().toISOString().slice(0, 10);
@@ -48,11 +49,14 @@ export async function withinLimits(ip, kind = 'ask') {
   const results = await redis([['INCR', keys[0]], ['EXPIRE', keys[0], 70], ['INCR', keys[1]], ['EXPIRE', keys[1], 90000], ['INCR', keys[2]], ['EXPIRE', keys[2], 90000]]);
   if (!results) {
     if (process.env.VERCEL_ENV === 'production') throw new Error('Rate limiting is not configured');
-    return true; // local development only
+    return ''; // local development only
   }
   const [minuteCount, , dayCount, , siteCount] = results;
-  return minuteCount <= PER_MINUTE && dayCount <= PER_DAY && siteCount <= SITE_PER_DAY;
+  if (minuteCount > PER_MINUTE || dayCount > PER_DAY) return 'visitor';
+  return siteCount > SITE_PER_DAY ? 'site' : '';
 }
+
+export const withinLimits = async (ip, kind = 'ask') => !(await limitHit(ip, kind));
 
 // Speech is only ever made from answers the chat itself wrote, so no one can put words in Anmol's cloned voice.
 // The chat signs each answer; speak checks the signature. Keyed by the ElevenLabs key, which only the server holds.

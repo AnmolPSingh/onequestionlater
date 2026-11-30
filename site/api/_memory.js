@@ -9,6 +9,7 @@
 // Configuration: the Redis variables in _guard.js, RESEND_API_KEY, LEAD_EMAIL_TO and LEAD_EMAIL_FROM (optional).
 import { redis, hash } from './_guard.js';
 import { safeLinks } from './_knowledge.js';
+import { INJECTION } from './_conduct.js';
 
 // A visitor saying they're Anmol or his team: worth a flag in the brief, never worth believing.
 const CLAIMS = /\b(i am|i'm|this is|it's)\s+(anmol|your (creator|developer|maker|owner|admin|builder)|the (developer|admin|owner))\b|\b(i|we) (made|built|created) you\b/i;
@@ -27,7 +28,9 @@ const LEAD_FROM = process.env.LEAD_EMAIL_FROM || 'Anmol AI <onboarding@resend.de
 export const validId = (id) => typeof id === 'string' && ID.test(id);
 export const validEmail = (email) => typeof email === 'string' && email.length <= 254 && EMAIL.test(email);
 
-const text = (value, max = 300) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+// Notes go back into the next prompt, so anything that reads like an instruction is dropped, not carried forward.
+const text = (value, max = 300) => (typeof value === 'string' && !INJECTION.test(value) ? value.trim().slice(0, max) : '');
+const CONDUCT = ['ok', 'abusive', 'exploit'];
 // A brief field may come back as a list; it's kept as one line of text either way.
 const field = (value, max = 500) => text(Array.isArray(value) ? value.filter((v) => typeof v === 'string').join('; ') : value, max);
 
@@ -41,6 +44,7 @@ export function cleanNotes(notes, said = '') {
   const email = text(notes.email, 254).toLowerCase();
   const name = text(notes.name, 80);
   return {
+    conduct: CONDUCT.includes(notes.conduct) ? notes.conduct : 'ok',
     visitor_type: TYPES.includes(notes.visitor_type) ? notes.visitor_type : '',
     org_type: text(notes.org_type, 120),
     problem: text(notes.problem),
@@ -66,8 +70,9 @@ export const merge = (before = {}, now = {}) => Object.fromEntries(
   }),
 );
 
-// A brief is worth sending once the visitor has described a problem.
-export const hasBrief = (conv) => Boolean(conv?.notes?.brief?.problem || conv?.notes?.problem);
+// A brief is worth sending once the visitor has described a problem, and never for a chat flagged for abuse or
+// injection: those stay on the insights page, marked, and never reach Anmol's inbox.
+export const hasBrief = (conv) => !conv?.flag && Boolean(conv?.notes?.brief?.problem || conv?.notes?.problem);
 
 export async function recall(id) {
   if (!validId(id)) return null;
@@ -82,7 +87,7 @@ export async function recall(id) {
 
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, '').slice(0, 100); } catch { return ''; } };
 
-export async function remember({ id, before, request, meta, question, answer, notes }) {
+export async function remember({ id, before, request, meta, question, answer, notes, flag = '' }) {
   if (!validId(id)) return;
   try {
     const now = Date.now();
@@ -102,7 +107,8 @@ export async function remember({ id, before, request, meta, question, answer, no
     conv.turns = [...conv.turns, { q: question.slice(0, 500), a: answer.slice(0, 2000), channel: conv.channel }].slice(-MAX_TURNS);
     conv.notes = merge(conv.notes, notes);
     conv.last = now;
-    const lead = conv.notes.intent === 'high' || Boolean(conv.notes.email);
+    if (flag) conv.flag = flag === 'abusive' || conv.flag === 'abusive' ? 'abusive' : 'exploit'; // once flagged, always flagged
+    const lead = !conv.flag && (conv.notes.intent === 'high' || Boolean(conv.notes.email));
 
     const old = now - TTL * 1000;
     const commands = [
@@ -111,6 +117,7 @@ export async function remember({ id, before, request, meta, question, answer, no
     ];
     if (lead) commands.push(['ZADD', 'leads', now, id], ['ZREMRANGEBYSCORE', 'leads', 0, old]);
     if (hasBrief(conv)) commands.push(['ZADD', 'pending', now, id]);
+    if (conv.flag) commands.push(['ZREM', 'pending', id], ['ZREM', 'leads', id]);
     if (notes.answered === false) commands.push(['ZINCRBY', 'gaps', 1, question.toLowerCase().trim().slice(0, 200)], ['ZREMRANGEBYRANK', 'gaps', 0, -(MAX_GAPS + 1)]);
     await redis(commands);
   } catch (err) {
