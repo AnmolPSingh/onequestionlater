@@ -358,14 +358,20 @@ html:not(.scene-on) .arrangement, html:not(.scene-on) .playhead { display: none;
 .world { position: relative; height: 150svh; margin-inline: -5vw; }
 .world-pin { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; padding: 0 5vw; overflow: hidden; }
 .world-text { position: relative; z-index: 2; display: grid; gap: 1rem; max-width: 27rem; }
-.world-h { font-size: var(--h-section); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-shadow: 0 0 22px var(--ink), 0 0 6px var(--ink); }
+.world-h { font-size: min(var(--h-card), 6svh); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; text-shadow: 0 0 22px var(--ink), 0 0 6px var(--ink); }
 .world-sub { color: var(--paper); text-shadow: 0 0 14px var(--ink), 0 0 4px var(--ink); }
 .orbit { position: absolute; left: 50%; top: 50%; width: min(96svh, 96vw); height: min(96svh, 96vw); margin: calc(min(96svh, 96vw) / -2) 0 0 calc(min(96svh, 96vw) / -2); fill: var(--dim); font-size: 13px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; }
 html:not(.calm) .orbit { animation: orbit 60s linear infinite; }
 html:not(.scene-on) .world { height: auto; }
 html:not(.scene-on) .world-pin { position: static; height: auto; padding-block: 5rem; }
 html:not(.scene-on) .orbit { display: none; }
-@media (min-width: 900px) { .orbit { left: 60%; } } /* with the globe, which main.js shifts by GLOBE_SHIFT */
+@media (min-width: 900px) {
+  .world-text { max-width: min(32vw, 33rem); }
+  .orbit { left: 60%; }
+}
+@media (max-width: 899px) and (orientation: portrait) {
+  html.scene-on .world-pin { align-items: start; padding-top: calc(var(--header-h) + 1rem); }
+} /* with the globe, which main.js shifts by GLOBE_SHIFT */
 @keyframes orbit { to { transform: rotate(360deg); } }
 .index-wrap { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
 .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
@@ -396,12 +402,12 @@ html:not(.scene-on) .orbit { display: none; }
 @media (prefers-reduced-motion: reduce) { .case-figure { transition: none; } }
 
 /* ---------- Close: the landscape in dots, a walk into the light, then the words on white ---------- */
-html.scene-on .close-pin .close-lead { z-index: 2; max-width: none; white-space: nowrap; }
+
 html.scene-on .close-lead span { display: block; }
 /* Keep scrolling: a small mouse whose wheel rolls down, under the line. It fades with the line, so it's
    gone once the walk into the light begins. Only with the pinned close, where scrolling is the point. */
 .scroll-cue { display: none; }
-html.scene-on .close-lead .scroll-cue { display: flex; align-items: center; gap: 0.7rem; margin-top: 1.6rem; }
+html.scene-on .close-lead .scroll-cue { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; }
 html.scene-on .close-lead .scroll-mouse { display: block; position: relative; flex: none; width: 1.1rem; height: 1.75rem; border: 1.5px solid rgb(243 238 228 / 0.7); border-radius: 0.6rem; }
 html.scene-on .close-lead .scroll-word { display: block; color: var(--dim); text-shadow: none; }
 html.scene-on .scroll-mouse::after { content: ''; position: absolute; left: 50%; top: 0.3rem; width: 2px; height: 0.35rem; margin-left: -1px; border-radius: 1px; background: var(--paper); }
@@ -416,10 +422,11 @@ html.scene-on .ghost { display: block; position: fixed; z-index: 0; max-width: n
 .desert { margin: 0; width: min(100%, 60rem); }
 .desert img { width: 100%; }
 html.js:not(.calm):not(.no-scene) .desert { display: none; }
-.close-lead { max-width: 18ch; font-size: var(--h-section); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
-html.scene-on .close-lead { position: absolute; left: 50vw; top: 46%; transform: translateY(-50%); z-index: 3; text-align: left; opacity: 0; text-shadow: 0 0 22px var(--ink), 0 0 6px var(--ink); }
+.close-lead { font-size: clamp(1.55rem, 2.8vw, 2.8rem); font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.close-lead > span:not(.scroll-cue) { display: block; }
+html.scene-on .close-lead { position: absolute; left: 53vw; right: 5vw; top: 46%; transform: translateY(-50%); z-index: 3; text-align: left; opacity: 0; text-shadow: 0 0 22px var(--ink), 0 0 6px var(--ink); }
 @media (max-width: 899px) {
-  html.scene-on .close-lead { left: var(--gutter); right: var(--gutter); top: auto; bottom: 6svh; transform: none; max-width: none; text-align: center; }
+  html.scene-on .close-lead { left: var(--gutter); right: var(--gutter); top: auto; bottom: max(5.5rem, 11svh); transform: none; text-align: center; }
   html.scene-on .close-lead .scroll-cue { justify-content: center; }
 }
 .close-white { display: none; }
