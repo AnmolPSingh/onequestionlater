@@ -1,8 +1,8 @@
 .journey { position: relative; z-index: 1; }
 .beat { max-width: 52rem; padding: clamp(2rem, 6vh, 5rem) var(--gutter); }
 .beat:first-child { padding-top: calc(var(--header-h) + 8vh); }
-.beat-key { max-width: 14ch; font-size: clamp(2.6rem, 5.6vw, 6rem); line-height: .99; letter-spacing: -.05em; text-wrap: balance; }
-.beat-line { max-width: 38ch; margin: 1.25rem 0 0; font-size: clamp(1rem, 1.35vw, 1.25rem); line-height: 1.48; color: var(--paper); }
+.beat-key { max-width: 14ch; font-size: var(--h-section); line-height: .99; letter-spacing: -.05em; text-wrap: balance; }
+.beat-line { max-width: 38ch; margin: 1.25rem 0 0; font-size: var(--body); line-height: 1.48; color: var(--paper); }
 .beat-on { display: inline-block; margin-top: 1.5rem; color: var(--onair); text-underline-offset: .35em; }
 .rail, .journey-count { display: none; }
 .journey-on .journey { height: calc((var(--beats) + 1) * 100svh); }
@@ -28,7 +28,6 @@
   .journey-on .beat { left: var(--gutter); bottom: 13%; width: calc(100% - 2 * var(--gutter)); }
   .journey-on .beat:last-of-type { bottom: 13%; }
   .journey-on .rail { display: none; }
-  .beat-key { font-size: clamp(2.2rem, 9vw, 3.5rem); }
 }
 
 @media (max-width: 760px) {

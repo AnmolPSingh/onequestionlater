@@ -142,8 +142,8 @@ html.calm .bars i { animation: none; height: 8px; }
   align-items: center;
   padding: 0 5vw;
 }
-.name, .role { position: relative; z-index: 2; margin: 0; font-size: clamp(1.05rem, 1.5625vw, 1.6rem); font-weight: 400; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
-.name { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 2vw, 2rem); letter-spacing: -0.01em; }
+.name, .role { position: relative; z-index: 2; margin: 0; font-size: var(--body); font-weight: 400; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
+.name { white-space: normal; text-wrap: balance; font-family: var(--display); font-weight: 400; font-size: var(--h-section); letter-spacing: -0.01em; }
 .role { text-align: right; }
 @media (max-width: 639px) { .hero { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 0.3rem; } .role { text-align: left; } }
 /* Sized from the viewport so the head is the same share of the screen everywhere, with the shoulders running off the bottom. */
@@ -217,11 +217,11 @@ html:not(.calm) .ask-line.thinking::after { animation: caret 1s steps(2, start) 
 .statement-pin { display: grid; align-content: center; gap: 1.75rem; min-height: 100svh; padding: 18svh var(--gutter); max-width: 62rem; }
 html.scene-on .statement { height: 180svh; }
 html.scene-on .statement-pin { position: sticky; top: 0; height: 100svh; padding: 0 5vw; max-width: 52vw; }
-.statement-big { font-size: clamp(1.6rem, min(1rem + 2.6vw, 5.4svh), 3.6rem); font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: pretty; }
+.statement-big { font-size: var(--h-card); font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: pretty; }
 /* Dim words, lit where the pointer is. Large type, so the resting colour still clears 3:1. */
 html.scene-on [data-spot] { color: rgb(243 238 228 / 0.42); background: radial-gradient(320px circle at var(--x, -999px) var(--y, -999px), rgb(255 255 255 / calc(var(--o, 0) * 1)), rgb(255 255 255 / calc(var(--o, 0) * 0.6)) 22%, rgb(255 255 255 / calc(var(--o, 0) * 0.28)) 44%, transparent 72%); -webkit-background-clip: text; background-clip: text; }
-.approach-h { max-width: 30rem; font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem); line-height: 1.15; letter-spacing: -0.01em; color: var(--onair); text-shadow: var(--onair-glow); text-wrap: balance; }
-.approach { max-width: 34rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem); line-height: 1.5; text-wrap: pretty; text-shadow: 0 0 14px var(--ink), 0 0 4px var(--ink); }
+.approach-h { max-width: 30rem; font-size: var(--h-sub); line-height: 1.15; letter-spacing: -0.01em; color: var(--onair); text-shadow: var(--onair-glow); text-wrap: balance; }
+.approach { max-width: 34rem; font-size: var(--body); line-height: 1.5; text-wrap: pretty; text-shadow: 0 0 14px var(--ink), 0 0 4px var(--ink); }
 
 /* ---------- Session: a list to read, or with motion on, a flight through the years ---------- */
 .session {
@@ -249,7 +249,7 @@ html.scene-on [data-spot] { color: rgb(243 238 228 / 0.42); background: radial-g
 .moment.quiet .moment-text { grid-column: 2; }
 .moment-text { display: grid; gap: 0.3rem; max-width: var(--measure); }
 .moment-text .label { color: var(--dim); }
-.moment-text h3 { font-size: clamp(1.45rem, 1.1rem + 1vw, 2.15rem); line-height: 1.12; }
+.moment-text h3 { font-size: var(--h-sub); line-height: 1.12; }
 
 html.scene-on .session { height: calc(var(--stops) * 60svh + 240svh); padding: 0; }
 html.scene-on .session-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; --veil: 0; }
@@ -299,7 +299,6 @@ html:not(.scene-on) .arrangement, html:not(.scene-on) .playhead { display: none;
   .moment.quiet .moment-text { grid-column: auto; }
   html.scene-on .session-pin::after { background: linear-gradient(to top, var(--ink) calc(var(--strip-h) + 11rem), transparent calc(var(--strip-h) + 19rem)); }
   html.scene-on .moment-text { left: var(--gutter); right: var(--gutter); width: auto; bottom: calc(var(--strip-h) + 1rem); }
-  html.scene-on .moment-text h3 { font-size: 1.45rem; }
   html.scene-on .moment-text p:last-child { font-size: 1rem; line-height: 1.4; }
 }
 
@@ -342,10 +341,10 @@ html:not(.scene-on) .arrangement, html:not(.scene-on) .playhead { display: none;
 @media (min-width: 900px) { .release .iso-figure { width: min(64rem, 90vw); margin-left: 50%; translate: -50% 0; } } /* wider than the reading column, so the labels stay legible */
 @media (min-width: 900px) { .release .architecture-figure { width: min(72rem, 94vw); } }
 .case-number { color: var(--dim); }
-.case-title { font-size: clamp(1.7rem, 1.2rem + 2vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; }
+.case-title { font-size: var(--h-card); line-height: 1.1; letter-spacing: -0.02em; }
 .case-title a { text-decoration: none; }
 .case-title a::after { content: ''; position: absolute; inset: 0; } /* the whole case opens it, and the title stays the link's name */
-.case-summary { max-width: 32rem; color: var(--dim); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem); line-height: 1.5; text-wrap: pretty; }
+.case-summary { max-width: 32rem; color: var(--dim); font-size: var(--body); line-height: 1.5; text-wrap: pretty; }
 .case:hover .case-title a, .case:focus-within .case-title a { color: var(--onair); text-shadow: var(--onair-glow); }
 .case:hover .case-figure { transform: translateY(-6px); }
 @media (min-width: 900px) {
@@ -368,7 +367,7 @@ html:not(.scene-on) .orbit { display: none; }
 .index-wrap { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
 .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
 .index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 2rem; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--hair); text-decoration: none; transition: color 0.3s; }
-.index-title { font-size: clamp(1.5rem, 1.05rem + 1.9vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.index-title { font-size: var(--h-card); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
 .index-kind { grid-column: 1; color: var(--dim); }
 .index-year { grid-column: 2; grid-row: 1; color: var(--dim); }
 .index-arrow { display: none; }
@@ -414,7 +413,7 @@ html.scene-on .ghost { display: block; position: fixed; z-index: 0; max-width: n
 .desert { margin: 0; width: min(100%, 60rem); }
 .desert img { width: 100%; }
 html.js:not(.calm):not(.no-scene) .desert { display: none; }
-.close-lead { max-width: 18ch; font-size: clamp(1.5rem, 1rem + 1.8vw, 2.8rem); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+.close-lead { max-width: 18ch; font-size: var(--h-section); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
 html.scene-on .close-lead { position: absolute; left: 50vw; top: 46%; transform: translateY(-50%); z-index: 3; text-align: left; opacity: 0; text-shadow: 0 0 22px var(--ink), 0 0 6px var(--ink); }
 @media (max-width: 899px) {
   html.scene-on .close-lead { left: var(--gutter); right: var(--gutter); top: auto; bottom: 6svh; transform: none; max-width: none; text-align: center; }
@@ -422,7 +421,7 @@ html.scene-on .close-lead { position: absolute; left: 50vw; top: 46%; transform:
 }
 .close-white { display: none; }
 .close-end { display: grid; gap: 2.5rem; justify-items: center; width: 100%; }
-.close-title { margin: 0; max-width: 16ch; text-wrap: balance; font-size: clamp(2.4rem, 1.4rem + 4vw, 6rem); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.close-title { margin: 0; max-width: 16ch; text-wrap: balance; font-size: var(--h-section); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .close-details { width: 100%; }
 html.scene-on .close { position: relative; height: 360svh; } /* 1 + CLOSE_END in main.js, with a little room to rest on the details */
 html.scene-on .close-pin { position: sticky; top: 0; height: 100svh; display: block; padding: 0; overflow: hidden; }
@@ -431,7 +430,7 @@ html.scene-on .close-white { display: block; position: absolute; inset: 0; backg
 html.scene-on .close-end { position: absolute; inset: 0; align-content: center; color: var(--ink); }
 html.scene-on .close-title { opacity: 0; }
 html.scene-on .close-details { opacity: 0; }
-html.scene-on .close-details .site-footer { justify-content: center; gap: 1.25rem; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: clamp(1.05rem, 1rem + 0.45vw, 1.4rem); }
+html.scene-on .close-details .site-footer { justify-content: center; gap: 1.25rem; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: var(--body); }
 html.scene-on .close-details ul { justify-content: center; gap: 0.75rem 2.5rem; }
 html.scene-on .close-details a { text-decoration: underline; }
 html.scene-on .close-details a:hover { color: var(--ink); text-decoration-thickness: 2px; }
@@ -451,12 +450,12 @@ html.scene-on .close-details .small-print { color: rgb(13 12 11 / 0.66); font-si
 
 /* ---------- Release and plain pages ---------- */
 .plain-main { max-width: 42rem; margin: 0 auto; padding: calc(var(--header-h) + 3.5rem) var(--gutter) 6rem; }
-.plain-main h1 { margin-bottom: 0.6rem; font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.25rem); letter-spacing: -0.02em; }
-.plain-main h2 { margin: 2.75rem 0 0.9rem; font-size: 1.35rem; }
-.plain-main h3 { margin: 1.9rem 0 0.4rem; font-size: 1.05rem; color: var(--dim); }
+.plain-main h1 { margin-bottom: 0.6rem; font-size: var(--h-section); letter-spacing: -0.02em; }
+.plain-main h2 { margin: 2.75rem 0 0.9rem; font-size: var(--h-sub); }
+.plain-main h3 { margin: 1.9rem 0 0.4rem; font-size: max(1.125rem, var(--body)); color: var(--dim); }
 /* Every project ends on what it left open, so the last thing on the page is a question. */
 .release h2:last-of-type { color: var(--onair); text-shadow: var(--onair-glow); }
-.release h2:last-of-type + p { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.1rem); font-family: var(--display); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.release h2:last-of-type + p { font-size: var(--h-sub); font-family: var(--display); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 .plain-main h2.label { color: var(--onair); text-shadow: var(--onair-glow); font-size: var(--label); letter-spacing: 0.1em; }
 .plain-main p { margin-bottom: 1rem; }
 .plain-main ul, .plain-main ol { padding-left: 1.2rem; margin: 0 0 1rem; }
@@ -475,7 +474,7 @@ html.scene-on .close-details .small-print { color: rgb(13 12 11 / 0.66); font-si
   .cluster img:nth-child(n + 4) { left: 30%; bottom: 4%; width: 34%; z-index: 1; rotate: 1deg; }
 }
 .kicker { color: var(--dim); margin-bottom: 0.9rem; }
-.summary { font-size: 1.2rem; line-height: 1.5; }
+.summary { font-size: var(--body); line-height: 1.5; }
 .stats { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin: 1.5rem 0 0.5rem; }
 .stats div { display: grid; gap: 0.1rem; }
 .stats dt { order: 2; font-family: var(--mono); font-size: var(--label); color: var(--dim); }
