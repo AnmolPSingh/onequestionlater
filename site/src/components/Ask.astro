@@ -64,6 +64,7 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const history = [];
     let busy = false;
+    let ended = ''; // once the server ends a chat (abuse or injection), its closing line, and no more requests
     // One id per conversation, so the server can remember it; "start over" begins a new one.
     const fresh = () => { const id = crypto.randomUUID(); try { sessionStorage.setItem('ask-conversation', id); } catch { /* private mode */ } return id; };
     let conversation = (() => { try { return sessionStorage.getItem('ask-conversation'); } catch { return null; } })() || fresh();
@@ -427,6 +428,7 @@
       open();
       line('you', q);
       input.value = '';
+      if (ended) { line('bot', ended); return; }
       if (asked() >= MAX_PER_SESSION) {
         line('bot', "That's a lot of questions, which I'll take as a compliment. Let's carry on in person: https://calendly.com/anmol-philanthropel/let-s-talk");
         return;
@@ -441,8 +443,11 @@
         const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10), website: trap.value, conversation, channel, page: location.pathname, referrer: document.referrer }) });
         const data = await res.json().catch(() => ({}));
         text = data.reply || (res.status === 429 ? 'Too many curious people at once. Give me a minute, or skip the queue and book a call with me: https://calendly.com/anmol-philanthropel/let-s-talk' : "I've lost the signal for a moment. Reach me at anmol@philanthropel.com, or book a call: https://calendly.com/anmol-philanthropel/let-s-talk");
-        if (data.reply) { history.push({ role: 'assistant', content: data.reply }); signature = data.voice; }
+        // A screened message (abuse, injection, gibberish, homework) leaves the thread, so it's never sent again.
+        if (data.reply && !data.drop) history.push({ role: 'assistant', content: data.reply });
         else history.pop();
+        if (data.reply) signature = data.voice;
+        if (data.ended) ended = data.reply;
         count();
       } catch (err) {
         console.warn('Ask: request failed', err);
