@@ -1,28 +1,13 @@
 import Lenis from 'lenis';
 import { buildProgram, createScene } from './scene.js';
 import { createClose } from './close.js';
-import { createDust, fieldFor } from './cymatics.js';
 import { createScore } from './score.js';
 import { createTone } from './tone.js';
 import { isCalm } from './calm.js';
 import { startCursor } from './cursor.js';
 
-// The philosophy in dust shaped by sound. The page pins and the scroll is the playhead: each beat is a
-// 3D form (cymatics.js) filling the screen behind the words, and the same dust flows from one form to
-// the next at its own pace while the camera drifts round it. Lists unfold line by line and the form
-// grows with them. With sound on, the tone that shapes the dust glides under Reverie. Then the dust gives
-// way to the home page's close (close.js): the desert, the walk into the light, the contact details.
-// The HTML is already the finished page, so reduced motion simply never starts any of this.
 const GRAINS = innerWidth < 640 ? 12000 : 30000;
-const FOCAL = 2; // how wide the lens is: the ring nearly fills the screen's height
-const CAM_EASE = 0.025; // how slowly the camera follows a new form's viewpoint
-const LEAN = 0.12; // radians the view leans toward the pointer
-const STEP = 1; // screens of scroll per beat: six beats, six scrolls; matches .journey's height in philosophy.css
 const DESERT = innerWidth < 640 ? 26000 : 58000; // the close's dots, as on the home page
-const WORDS_IN = [0.12, 0.34]; // share of a beat over which its words arrive
-const WORDS_OUT = [0.82, 1]; // and leave, while the next figure gathers
-const UNFOLD = [0.18, 0.62]; // a beat's list arrives line by line across this share
-const LEAVE_MS = 650;
 const PAPER = [0.953, 0.933, 0.894];
 const NEON = [0.957, 0.973, 1];
 const root = document.documentElement;
@@ -31,23 +16,39 @@ const ramp = (v, a, b) => clamp((v - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 
 const VERT = `
-attribute vec3 aGrain;
-attribute float aSeed, aLit;
-uniform vec2 uTurn; // the camera's yaw and pitch
-uniform float uDist, uAspect, uSize;
+attribute vec3 aSeed;
+uniform float uFrame, uAspect, uSize, uTime, uPortrait;
 varying float vSeed, vLit, vFog;
+const float tau = 6.2831853;
 void main() {
-  vec3 p = aGrain;
-  float cy = cos(uTurn.x), sy = sin(uTurn.x), cp = cos(uTurn.y), sp = sin(uTurn.y);
-  p = vec3(cy * p.x + sy * p.z, p.y, -sy * p.x + cy * p.z);
-  p = vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
-  float depth = uDist - p.z;
-  if (depth < 0.15) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; } // behind the camera
-  gl_Position = vec4(p.x * ${FOCAL.toFixed(2)} / depth / uAspect, p.y * ${FOCAL.toFixed(2)} / depth, 0.0, 1.0);
-  gl_PointSize = uSize * (0.5 + aSeed * aSeed * 1.4) * (1.0 + aLit * 0.4) * clamp(3.4 / depth, 0.4, 3.0);
-  vSeed = aSeed;
-  vLit = aLit;
-  vFog = clamp(1.4 - depth / 7.0, 0.12, 1.0) * smoothstep(0.15, 0.9, depth); // far dust fades, and so does dust about to pass you
+  float t = aSeed.x, angle = tau * aSeed.y;
+  float turn = angle + t * 10.0;
+  // A ribbon carries a voice. Its grains separate into pockets of archived work.
+  vec3 ribbon = vec3((t-.5)*3.8, .28*sin(t*8.) + .14*cos(turn), .18*sin(turn));
+  float group = floor(t*11.);
+  vec3 center = vec3(.98*sin(group*7.1), .78*cos(group*2.37), .6*sin(group*5.2));
+  vec3 shell = vec3(cos(angle), sin(angle), sin(t*583.)) * (.035+.12*aSeed.z);
+  vec3 archive = center + shell;
+  // One record comes forward. The others recede before the aperture opens.
+  float found = 1.-step(1.,group);
+  vec3 record = mix(archive*.78, shell*3., found);
+  float radius = .64 + .06*sin(angle*3.+uTime*.22) + .09*(aSeed.z-.5);
+  vec3 aperture = vec3(radius*cos(angle), radius*sin(angle), .19*sin(turn));
+  vec3 p = mix(ribbon, archive, smoothstep(.55,1.22,uFrame));
+  p = mix(p,record,smoothstep(1.6,2.24,uFrame));
+  p = mix(p,aperture,smoothstep(2.64,3.24,uFrame));
+  p.xy += .014*vec2(sin(uTime*.4+turn),cos(uTime*.32+turn));
+  float focus = smoothstep(1.6,2.24,uFrame)*(1.-smoothstep(2.64,3.24,uFrame));
+  float last = smoothstep(2.64,3.24,uFrame);
+  float scale = mix(.8,.43,uPortrait);
+  vec2 xy = p.xy*scale/(1.-p.z*.16);
+  xy.x /= uAspect;
+  xy += vec2((1.-uPortrait)*.38*(1.-last), mix(.2,.36,uPortrait)+last*.07);
+  gl_Position = vec4(xy,0.,1.);
+  gl_PointSize = uSize*(.48+.85*aSeed.z+.6*found*focus);
+  vSeed = aSeed.z;
+  vLit = focus*found;
+  vFog = (.45+.5*aSeed.y)*(1.-.86*focus*(1.-found));
 }`;
 
 // Grains of sand, not dots: each one an irregular little stone, a different size and shade.
@@ -77,24 +78,17 @@ function createStage(count) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // additive, so where dust gathers it reads brighter
   gl.clearColor(0, 0, 0, 0);
-  const u = Object.fromEntries(['uTurn', 'uDist', 'uAspect', 'uSize', 'uPaper', 'uNeon'].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const u = Object.fromEntries(['uFrame', 'uTime', 'uPortrait', 'uAspect', 'uSize', 'uPaper', 'uNeon'].map((name) => [name, gl.getUniformLocation(program, name)]));
   gl.uniform3fv(u.uPaper, PAPER);
   gl.uniform3fv(u.uNeon, NEON);
 
-  const attribute = (name, size, data, usage) => {
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, data, usage);
-    const loc = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-    return buffer;
-  };
-  const seeds = new Float32Array(count);
-  for (let i = 0; i < count; i++) seeds[i] = Math.random();
-  attribute('aSeed', 1, seeds, gl.STATIC_DRAW);
-  const grainBuffer = attribute('aGrain', 3, new Float32Array(count * 3), gl.DYNAMIC_DRAW);
-  const litBuffer = attribute('aLit', 1, new Float32Array(count), gl.DYNAMIC_DRAW);
+  const seeds = new Float32Array(count * 3);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(program, 'aSeed');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
 
   return {
     canvas,
@@ -103,16 +97,13 @@ function createStage(count) {
       canvas.width = Math.round(innerWidth * dpr);
       canvas.height = Math.round(innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(u.uPortrait, innerWidth <= 760 ? 1 : 0);
       gl.uniform1f(u.uAspect, innerWidth / innerHeight);
       gl.uniform1f(u.uSize, (innerWidth < 640 ? 1.7 : 2.2) * dpr);
     },
-    draw(pos, glow, cam) {
-      gl.uniform2f(u.uTurn, cam.yaw, cam.pitch);
-      gl.uniform1f(u.uDist, cam.dist);
-      gl.bindBuffer(gl.ARRAY_BUFFER, grainBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
-      gl.bindBuffer(gl.ARRAY_BUFFER, litBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, glow);
+    draw(frame, time) {
+      gl.uniform1f(u.uFrame, frame);
+      gl.uniform1f(u.uTime, time);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, count);
     },
@@ -125,7 +116,6 @@ async function start() {
   const stage = createStage(GRAINS);
   const desert = createScene(DESERT);
   if (!stage || !desert) return;
-  const dust = createDust(GRAINS);
   const lenis = new Lenis({ lerp: 0.09 });
   const close = createClose(desert, lenis, DESERT);
   desert.canvas.style.opacity = '0';
@@ -136,26 +126,23 @@ async function start() {
 
   const track = document.querySelector('[data-journey]');
   const counter = document.querySelector('[data-count-out]');
-  const hudMode = document.querySelector('[data-hud-mode]');
-  const hudHz = document.querySelector('[data-hud-hz]');
   const chapters = [...document.querySelectorAll('[data-to]')];
   const rail = document.querySelector('.rail');
-  const beats = [...track.querySelectorAll('.beat')].map((el) => ({ el, count: el.dataset.count, lines: [...el.querySelectorAll('[data-unfold] li, [data-line]')] })); // in reading order
+  const beats = [...track.querySelectorAll('.beat')];
   let top = 0;
+  let screen = 1;
 
   const layout = () => {
     stage.resize();
+    screen = track.querySelector('.journey-stage').offsetHeight;
     top = track.getBoundingClientRect().top + scrollY;
     desert.resize();
     close.layout();
     close.build();
   };
   layout();
-  let lastWidth = innerWidth;
   let timer = 0;
   addEventListener('resize', () => {
-    if (innerWidth === lastWidth) return;
-    lastWidth = innerWidth;
     clearTimeout(timer);
     timer = setTimeout(layout, 180);
   }, { passive: true });
@@ -163,79 +150,41 @@ async function start() {
   // The chapter rail jumps to the middle of a beat, where its words are fully in.
   chapters.forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();
-    lenis.scrollTo(top + innerHeight * STEP * (Number(link.dataset.to) + 0.5));
+    lenis.scrollTo(top + screen * (Number(link.dataset.to) + 0.5));
   }));
-
-  // Reaching the arrow carries on rather than stops: the dust is thrown outward and you follow it.
-  let leaving = false;
-  document.querySelector('.beat-on').addEventListener('click', (e) => {
-    e.preventDefault();
-    const { href } = e.currentTarget;
-    leaving = true;
-    dust.set({ ...fieldFor(3, 0), amp: 14 });
-    setTimeout(() => { location.href = href; }, LEAVE_MS);
-  });
 
   const score = createScore();
   score.init(document.querySelector('[data-sound-toggle]'), isCalm, false);
   const tone = createTone();
   const cursor = startCursor();
   let shown = -1;
-  let fieldKey = '';
-  let last = performance.now();
-  const cam = { ...fieldFor(0, 0).cam };
-  let lean = [0, 0];
-
   const frame = (now) => {
     requestAnimationFrame(frame);
     lenis.raf(now);
-    const dt = (now - last) / 1000;
-    last = now;
     const vh = innerHeight;
     cursor.tick();
-
-    // Where the playhead is: which beat, and how far into it.
-    const p = clamp((scrollY - top) / (vh * STEP), 0, beats.length - 0.0001);
+    const p = clamp((scrollY - top) / screen, 0, beats.length - 0.0001);
     const at = Math.floor(p);
-    const lastBeat = beats.length - 1;
-    let lines = 0;
-    beats.forEach((beat, j) => {
-      const s = p - j;
-      const o = ease(ramp(s, WORDS_IN[0], WORDS_IN[1])) * (j === lastBeat ? 1 : 1 - ease(ramp(s, WORDS_OUT[0], WORDS_OUT[1])));
-      beat.o = j === 0 && p < WORDS_OUT[0] ? 1 : o; // the first words are already there when you arrive
-      beat.el.style.opacity = beat.o.toFixed(3);
-      beat.el.style.filter = beat.o < 1 ? `blur(${((1 - beat.o) * 6).toFixed(1)}px)` : '';
-      beat.el.classList.toggle('on', beat.o > 0.02);
-      if (beat.lines.length) {
-        const k = ramp(s, UNFOLD[0], UNFOLD[1]) * (beat.lines.length + 1);
-        beat.lines.forEach((li, i) => { li.style.opacity = clamp(k - i).toFixed(3); });
-        if (j === at) lines = clamp(Math.ceil(k - 0.5), 0, beat.lines.length); // lines more than half in
-      }
-    });
     if (at !== shown) {
+      beats.forEach((el, i) => {
+        el.classList.toggle('on', i === at);
+        el.inert = i !== at;
+      });
+      counter.textContent = beats[at].dataset.count;
+      chapters.forEach((link, i) => {
+        if (i === at) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
+      });
       shown = at;
-      counter.textContent = beats[at].count;
-      chapters.forEach((link) => { if (Number(link.dataset.to) === at) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current'); });
     }
-
-    // The form for what's being said. Only a new form is handed over; the dust does the rest.
-    const key = `${at}:${lines}`;
-    if (key !== fieldKey && !leaving) {
-      fieldKey = key;
-      const field = fieldFor(at, lines);
-      dust.set(field);
-      hudMode.textContent = field.label;
-      hudHz.textContent = field.hz ? `${field.hz} HZ` : 'WHITE';
-    }
-
-    // The camera drifts to each form's viewpoint, turning slowly the whole time. The pointer leans the
-    // view a little toward it.
-    const field = dust.field;
-    cam.pitch += (field.cam.pitch - cam.pitch) * CAM_EASE;
-    cam.yaw += (field.cam.yaw + Math.sin(now / 9000) * 0.25 - cam.yaw) * CAM_EASE;
-    cam.dist += (field.cam.dist - cam.dist) * CAM_EASE;
-    const target = cursor.on ? [(cursor.x / innerWidth - 0.5) * 2 * LEAN, (cursor.y / vh - 0.5) * 2 * LEAN] : [0, 0];
-    lean = [lean[0] + (target[0] - lean[0]) * 0.05, lean[1] + (target[1] - lean[1]) * 0.05];
+    const local = p - at;
+    const enter = at === 0 ? 1 : ease(ramp(local, 0, .24));
+    const exit = at === beats.length - 1 ? 1 : 1 - ease(ramp(local, .72, 1));
+    const el = beats[at];
+    el.style.opacity = enter * exit;
+    const detail = at === 0 ? 1 : ease(ramp(local, .12, .36));
+    el.querySelector('.beat-line').style.opacity = detail;
+    el.querySelector('.beat-key').style.transform = `translateY(${(1-enter)*18 - (1-exit)*10}px)`;
     // As the close comes up, the dust fades and the desert takes over; the beat's tone fades with it.
     const { walk, focus, ground } = close.tick(now, scrollY, cursor);
     const handover = ramp(scrollY, close.top - vh * 1.2, close.top - vh * 0.3);
@@ -243,10 +192,9 @@ async function start() {
     desert.canvas.style.opacity = handover.toFixed(3);
     rail.classList.toggle('gone', handover > 0.3); // the chapters belong to the philosophy, not the close
     const on = root.classList.contains('sound-on') && !root.classList.contains('talking'); // quiet while talking with Anmol AI
-    tone.play(field.hz ?? 0, on && handover < 0.5);
+    tone.play([196, 165, 247, 196][at], on && handover < 0.5);
     if (handover < 1) {
-      dust.step(dt, score.levels().low * 0.8);
-      stage.draw(dust.pos, dust.glow, { yaw: cam.yaw + lean[0], pitch: cam.pitch + lean[1], dist: cam.dist });
+      stage.draw(p, now / 1000);
     }
     if (handover > 0 && desert.has('desert')) {
       const light = cursor.on ? [((cursor.x / innerWidth) * 2 - 1) * (innerWidth / vh), 1 - (cursor.y / vh) * 2] : [0, 0];
