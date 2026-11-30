@@ -142,10 +142,13 @@ html.calm .bars i { animation: none; height: 8px; }
   align-items: center;
   padding: 0 5vw;
 }
-.name, .role { position: relative; z-index: 2; margin: 0; font-size: var(--body); font-weight: 400; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
-.name { white-space: normal; text-wrap: balance; font-family: var(--display); font-weight: 400; font-size: var(--h-section); letter-spacing: -0.01em; }
+.name, .role { position: relative; z-index: 2; margin: 0; font-size: clamp(1.35rem, 2.55vw, 3rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.025em; white-space: nowrap; }
 .role { text-align: right; }
-@media (max-width: 639px) { .hero { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 0.3rem; } .role { text-align: left; } }
+@media (max-width: 639px) {
+  .hero { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 0.3rem; }
+  .name { font-size: clamp(1.65rem, 7.2vw, 2.25rem); }
+  .role { font-size: clamp(1.2rem, 4.9vw, 1.5rem); text-align: left; }
+}
 /* Sized from the viewport so the head is the same share of the screen everywhere, with the shoulders running off the bottom. */
 .portrait { position: absolute; left: 50%; bottom: 0; margin: 0; width: min(213vw, 123svh); aspect-ratio: 1600 / 1206; transform: translateX(-50%); }
 .portrait img { display: block; width: 100%; height: 100%; }
