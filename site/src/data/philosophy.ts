@@ -1,26 +1,6 @@
-// The philosophy page's copy, final and supplied by Anmol: never reword it. He cut it to six beats on 7 Nov 2026;
-// the lines he dropped live in git history.
-export const FOUND = [
-  'I started with stories.',
-  'That led me to journalism.',
-  'Then radio.',
-  'Then music.',
-  'Then film.',
-  'Then design.',
-  'Then technology.',
-  'Then XR.',
-  'Then AI.',
-  'And somehow, philanthropy.',
+export const chapters = [
+  { title: 'I follow questions.', line: 'Occasionally they turn into careers.' },
+  { title: 'Could someone step inside a story?', line: 'I knew how to tell one with sound and film. To see what happened when someone could walk around inside it, I had to learn XR.' },
+  { title: 'I brought my ear with me.', line: 'Music still tells me when a cut should land. Radio taught me what a pause can do. I take both into the things I design.' },
+  { title: 'What else can this do?', line: 'That thought usually turns up halfway through making something. I’ve learned to leave room for it.' },
 ];
-
-export const LEFT_BEHIND = [
-  'Journalism taught me to question.',
-  'Music taught me to experiment.',
-  'Film taught me to tell stories.',
-  'Design taught me to understand before solving.',
-  'Technology taught me to build systems.',
-  'XR taught me to step inside ideas.',
-  'AI changed the scale of what I could explore.',
-];
-
-export const LOOP = ['I get curious.', 'I follow it.', 'I learn whatever the question demands.', 'I make something.', 'And somewhere along the way...', 'another door opens.'];

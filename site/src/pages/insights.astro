@@ -27,8 +27,8 @@ import Base from '../layouts/Base.astro';
 
 <style>
   .insights { max-width: 56rem; margin: 0 auto; padding: 6rem 5vw 4rem; overflow-wrap: anywhere; }
-  .insights h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 2rem; }
-  .insights h2 { font-size: 1.1rem; margin: 2.5rem 0 0.75rem; }
+  .insights h1 { font-size: var(--h-section); margin-bottom: 2rem; }
+  .insights h2 { font-size: var(--h-sub); margin: 2.5rem 0 0.75rem; }
   .in-key { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
   .in-key input { flex: 1 1 12rem; padding: 0.6rem 0.8rem; border: 1px solid var(--hair); border-radius: 0.5rem; background: transparent; color: var(--paper); }
   .in-key button, .in-forget { padding: 0.6rem 1rem; border: 1px solid var(--hair); border-radius: 0.5rem; color: var(--paper); }

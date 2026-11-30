@@ -1,16 +1,16 @@
 import * as shapes from './shapes.js';
 import { createWhale } from './whale.js';
 
-// The close, shared by the home page and the story page: the particles settle into the dot desert
+// The close, shared by the home, story, and philosophy pages: the particles settle into the dot desert
 // beside "Still no signal. Still not stopping.", scrolling walks you into the light, the page turns
-// white with a whale swimming in it, and the contact details arrive. Twenty still seconds on the line
+// white with a whale swimming in it, and the contact details arrive. Three still seconds on the line
 // and the walk goes on by itself.
 const DESERT_AHEAD = 6; // screens before the close at which its 350 KB of dots start to download
 const WALK_END = 3.97; // just short of the horizon; keep under 1 + FAR in scene.js
 const HOLD = 0.3; // screens the landscape holds before the walk, long enough to read the line beside me
 const WALK = 1.4; // screens the walk into the light takes: with the hold, about two scrolls from the line to white
 const END = HOLD + WALK + 0.6; // screens into the close where the contact details are fully in; .close's height in base.css follows it
-const IDLE_MS = 20000;
+const IDLE_MS = 3000;
 const AUTO_SECONDS = 5;
 const root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -97,7 +97,7 @@ export function createClose(scene, lenis, particles) {
         if (light > 0.01) whale.draw(now, cursor.on ? [cursor.x, cursor.y] : null);
       }
 
-      // Once the line is up, twenty still seconds and the walk into the light goes on without you.
+      // Once the line is up, three still seconds and the walk into the light goes on without you.
       if (Math.abs(y - lastY) > 0.5) { lastY = y; stillSince = now; }
       if (y < top - vh) autoWalked = false;
       if (!autoWalked && y > top - vh * 0.05 && walking < 1 && now - stillSince > IDLE_MS) {

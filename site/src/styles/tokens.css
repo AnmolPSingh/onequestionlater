@@ -19,13 +19,19 @@
   --sans: var(--display);
   --mono: var(--display);
 
-  --h-section: clamp(1.9rem, 1.5rem + 2vw, 3.25rem);
-  --body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --h-section: clamp(2.6rem, 5.6vw, 6rem);
+  --h-card: clamp(1.65rem, 3.1vw, 3.4rem);
+  --h-sub: clamp(1.3rem, 2vw, 2.1rem);
+  --body: clamp(1rem, 1.35vw, 1.25rem);
   --label: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem); /* 12px at the smallest: the floor for small caps labels */
   --gutter: clamp(1rem, 0.5rem + 2.6vw, 2.5rem);
   --measure: 36rem;
   --header-h: 3rem;
   --gutter-lane: 5rem;
+}
+
+@media (max-width: 760px) {
+  :root { --h-section: clamp(2.2rem, 9vw, 3.5rem); }
 }
 
 @media (max-width: 639px) {
