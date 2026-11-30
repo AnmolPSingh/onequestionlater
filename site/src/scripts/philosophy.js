@@ -23,32 +23,33 @@ const float tau = 6.2831853;
 void main() {
   float t = aSeed.x, angle = tau * aSeed.y;
   float turn = angle + t * 10.0;
-  // A ribbon carries a voice. Its grains separate into pockets of archived work.
-  vec3 ribbon = vec3((t-.5)*3.8, .28*sin(t*8.) + .14*cos(turn), .18*sin(turn));
-  float group = floor(t*11.);
-  vec3 center = vec3(.98*sin(group*7.1), .78*cos(group*2.37), .6*sin(group*5.2));
-  vec3 shell = vec3(cos(angle), sin(angle), sin(t*583.)) * (.035+.12*aSeed.z);
-  vec3 archive = center + shell;
-  // One record comes forward. The others recede before the aperture opens.
-  float found = 1.-step(1.,group);
-  vec3 record = mix(archive*.78, shell*3., found);
-  float radius = .64 + .06*sin(angle*3.+uTime*.22) + .09*(aSeed.z-.5);
-  vec3 aperture = vec3(radius*cos(angle), radius*sin(angle), .19*sin(turn));
-  vec3 p = mix(ribbon, archive, smoothstep(.55,1.22,uFrame));
-  p = mix(p,record,smoothstep(1.6,2.24,uFrame));
-  p = mix(p,aperture,smoothstep(2.64,3.24,uFrame));
-  p.xy += .014*vec2(sin(uTime*.4+turn),cos(uTime*.32+turn));
-  float focus = smoothstep(1.6,2.24,uFrame)*(1.-smoothstep(2.64,3.24,uFrame));
+  // Follow one thread, give it depth, then weave its strands together.
+  float strand = floor(aSeed.z*3.);
+  float phase = tau*strand/3.;
+  vec3 thread = vec3((t-.5)*2.65,.25*sin(t*6.),0.);
+  float arc = (t-.5)*5.;
+  vec3 room = vec3(.9*sin(arc), .4*cos(arc)+.21*cos(angle), .8*cos(arc)+.21*sin(angle));
+  float twist = t*9.+phase;
+  vec3 braid = vec3((t-.5)*2.65, .26*sin(twist), .26*cos(twist));
+  // The braid opens into paths with a shared origin and room to diverge.
+  float spread = smoothstep(.25,.95,t);
+  vec3 paths = vec3((t-.5)*2.65, .23*sin(t*5.)+(strand-1.)*.64*spread, .3*cos(phase)*spread);
+  vec3 p = mix(thread, room, smoothstep(.55,1.22,uFrame));
+  p = mix(p,braid,smoothstep(1.6,2.24,uFrame));
   float last = smoothstep(2.64,3.24,uFrame);
+  p = mix(p,paths,last);
+  p.yz += (.025+.045*fract(aSeed.z*3.))*vec2(cos(turn),sin(turn));
+  p.xy += .012*vec2(sin(uTime*.4+turn),cos(uTime*.32+turn));
+  float glint = pow(max(0.,cos(t*6.-uTime*.8)),12.);
   float scale = mix(.8,.43,uPortrait);
   vec2 xy = p.xy*scale/(1.-p.z*.16);
   xy.x /= uAspect;
   xy += vec2((1.-uPortrait)*.38*(1.-last), mix(.2,.36,uPortrait)+last*.07);
   gl_Position = vec4(xy,0.,1.);
-  gl_PointSize = uSize*(.48+.85*aSeed.z+.6*found*focus);
+  gl_PointSize = uSize*(.48+.85*aSeed.z+.35*glint);
   vSeed = aSeed.z;
-  vLit = focus*found;
-  vFog = (.45+.5*aSeed.y)*(1.-.86*focus*(1.-found));
+  vLit = .5*glint;
+  vFog = .45+.5*aSeed.y;
 }`;
 
 // Grains of sand, not dots: each one an irregular little stone, a different size and shade.

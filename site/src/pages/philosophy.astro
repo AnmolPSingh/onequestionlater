@@ -9,7 +9,7 @@ const BEATS = chapters.length;
 const pad = (i: number) => String(i).padStart(2, '0');
 const n = (i: number) => `${pad(i)} / ${pad(BEATS)}`;
 ---
-<Base title={`The philosophy | ${SITE_NAME}`} description="What gets lost when everyone moves on? Anmol on journalism, building tools, and the work worth finding again." noFooter>
+<Base title={`The philosophy | ${SITE_NAME}`} description="I follow questions. Occasionally they turn into careers. Anmol on making, learning, and taking each discipline into the next." noFooter>
   <img class="ghost" data-ghost src="/hero/desert-soft.webp" alt="" aria-hidden="true" loading="lazy" />
   <main id="main">
   <div class="journey" style={`--beats:${BEATS}`} data-journey>
@@ -20,7 +20,7 @@ const n = (i: number) => `${pad(i)} / ${pad(BEATS)}`;
         return <section class="beat" id={`b-${pad(i + 1)}`} data-count={n(i + 1)}>
           <Heading class="beat-key">{title}</Heading>
           <p class="beat-line">{line}</p>
-          {i === BEATS - 1 && <a class="beat-on label" href="/work/document-assistant">Read the case study &rarr;</a>}
+          {i === BEATS - 1 && <a class="beat-on label" href="/#work">Explore the work &rarr;</a>}
         </section>;
       })}
 
