@@ -100,6 +100,12 @@ html.whiteout .thought::before { background: rgb(243 238 228 / 0.92); }
 .thought-word, .thought-link { opacity: 0; filter: blur(7px); transform: translateY(0.3em); transition: opacity 0.3s, filter 0.3s, transform 0.3s; }
 .thought-word { display: inline-block; white-space: pre; text-shadow: 0 0 18px var(--ink), 0 0 6px var(--ink); }
 .thought-link { display: inline-block; margin-top: 0.9rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); letter-spacing: 0; color: var(--onair); text-shadow: var(--onair-glow); text-decoration: none; text-shadow: 0 0 14px var(--ink); }
+.thought-choices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 2rem; margin-top: 0.9rem; }
+.thought-choices .thought-link { margin-top: 0; }
+/* The quieter of the two choices: the way home, for whoever isn't ready to read. */
+.thought-link.thought-home { color: var(--dim); font-size: clamp(0.9rem, 0.86rem + 0.2vw, 1rem); text-decoration: underline; text-decoration-color: rgb(243 238 228 / 0.3); text-underline-offset: 0.25em; }
+.thought-link.thought-home:hover { color: var(--paper); text-decoration-color: currentColor; }
+html.whiteout .thought-link.thought-home { color: rgb(13 12 11 / 0.66); }
 .thought-link span { display: inline-block; transition: transform 0.25s; }
 .thought-link:hover span { transform: translateX(0.3em); }
 .identity:is(:hover, :focus-within, .open) .thought { visibility: visible; transition-delay: 0s; }
@@ -420,15 +426,25 @@ html.scene-on .close-lead { position: absolute; left: 50vw; top: 46%; transform:
   html.scene-on .close-lead { left: var(--gutter); right: var(--gutter); top: auto; bottom: 6svh; transform: none; max-width: none; text-align: center; }
   html.scene-on .close-lead .scroll-cue { justify-content: center; }
 }
+/* The way on to the philosophy, under the line on the dark and above the contact details on white. */
+.close-cta, .footer-cta { display: inline-flex; align-items: center; gap: 0.5em; width: fit-content; font-family: var(--sans); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--onair); text-shadow: var(--onair-glow); text-decoration: none; }
+.close-cta span, .footer-cta span { display: inline-block; transition: transform 0.25s; }
+:is(.close-cta, .footer-cta):hover span { transform: translateX(0.3em); }
+.close-lead .close-cta { display: inline-flex; margin-top: 1.4rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); border-bottom: 1px solid currentColor; padding-bottom: 0.15em; }
+html.scene-on .close-lead .close-cta { margin-top: 1.1rem; pointer-events: none; }
+html.scene-on .close-lead.live .close-cta { pointer-events: auto; }
 .close-white { display: none; }
 .close-end { display: grid; gap: 2.5rem; justify-items: center; width: 100%; }
 .close-title { margin: 0; max-width: 16ch; text-wrap: balance; font-size: clamp(2.4rem, 1.4rem + 4vw, 6rem); font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .close-details { width: 100%; }
 html.scene-on .close { position: relative; height: 360svh; } /* 1 + CLOSE_END in main.js, with a little room to rest on the details */
 html.scene-on .close-pin { position: sticky; top: 0; height: 100svh; display: block; padding: 0; overflow: hidden; }
-html.scene-on .close-white { display: block; position: absolute; inset: 0; background: #fff; opacity: 0; }
+html.scene-on .close-white { display: block; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; } /* the whale reads the page's cursor, not its own */
 .whale { position: absolute; inset: 0; width: 100%; height: 100%; }
-html.scene-on .close-end { position: absolute; inset: 0; align-content: center; color: var(--ink); }
+html.scene-on .close-end { position: absolute; inset: 0; align-content: center; color: var(--ink); pointer-events: none; }
+html.scene-on .close-details.live { pointer-events: auto; }
+html.scene-on .close-details .footer-cta { order: -1; margin-bottom: 0.5rem; padding: 0.7em 1.4em; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); text-shadow: none; text-decoration: none; font-size: 1.05em; transition: background 0.2s, color 0.2s; }
+html.scene-on .close-details .footer-cta:hover { background: var(--ink); color: #fff; }
 html.scene-on .close-title { opacity: 0; }
 html.scene-on .close-details { opacity: 0; }
 html.scene-on .close-details .site-footer { justify-content: center; gap: 1.25rem; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: clamp(1.05rem, 1rem + 0.45vw, 1.4rem); }
@@ -443,6 +459,7 @@ html.scene-on .close-details .small-print { color: rgb(13 12 11 / 0.66); font-si
 
 /* ---------- Footer ---------- */
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem 3rem; padding: 2rem var(--gutter) 2.5rem; border-top: 1px solid var(--hair); background: var(--ink); }
+.site-footer .footer-cta { flex-basis: 100%; font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: center; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--onair); text-shadow: var(--onair-glow); }

@@ -1,7 +1,11 @@
 ---
 import { CONTACT_EMAIL, LINKS } from '../config';
+
+// Every page ends pointing on to the philosophy, except the philosophy itself.
+const onPhilosophy = Astro.url.pathname.replace(/\/$/, '') === '/philosophy';
 ---
 <footer class="site-footer label">
+  {!onPhilosophy && <a class="footer-cta" href="/philosophy">Explore the philosophy <span aria-hidden="true">&rarr;</span></a>}
   <ul>
     <li><a href={LINKS.linkedin} rel="me">LinkedIn</a></li>
     {CONTACT_EMAIL && (
