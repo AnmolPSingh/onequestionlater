@@ -53,15 +53,32 @@ void main() {
   float orbit = angle + t*8. + uTime*.45;
   float width = (.025 + .15*aSeed.z*aSeed.z) * (.55 + glint);
   p.yz += width * vec2(cos(orbit),sin(orbit));
-  float scale = mix(.8,.43,uPortrait);
-  vec2 xy = p.xy*scale/(1.-p.z*.16);
+  // Scroll carries the camera through the gap between passages.
+  float passage = clamp(uFrame, 0., 3.);
+  float crossing = pow(sin(3.14159 * fract(passage + .5)), 4.);
+  float camera = .16*sin(uTime*.21) + .52*passage;
+  p.xz = mat2(cos(camera),sin(camera),-sin(camera),cos(camera))*p.xz;
+  float scale = mix(.96,.64,uPortrait) * (1. + .48*crossing);
+  vec2 xy = p.xy*scale/(1.-p.z*.24);
   xy.x /= uAspect;
-  xy += vec2((1.-uPortrait)*.38*(1.-last), mix(.2,.36,uPortrait)+last*.07);
+  float side = mix(.38, -.48, smoothstep(.53,1.26,uFrame));
+  side = mix(side,.36,smoothstep(1.6,2.28,uFrame));
+  xy += vec2((1.-uPortrait)*side*(1.-last), mix(.15,.27,uPortrait)+last*.12);
+  // Loose grains drift past at different depths, continuing across scene boundaries.
+  float ambient = step(.72,fract(aSeed.z*71.));
+  float depth = fract(aSeed.x + .045*uTime + .28*uFrame);
+  vec2 sky = vec2(cos(angle),sin(angle))*(.035+1.32*fract(aSeed.z*193.));
+  sky *= .32/(1.12-depth);
+  sky.x /= uAspect;
+  sky.y += .15;
+  xy = mix(xy,sky,ambient);
   gl_Position = vec4(xy,0.,1.);
-  gl_PointSize = uSize*(.48+.85*aSeed.z+.35*glint);
+  gl_PointSize = uSize*mix(.48+.85*aSeed.z+.35*glint,.35+1.25*depth*depth,ambient);
   vSeed = aSeed.z;
-  vLit = .5*glint;
-  vFog = life * (.48 + .38*aSeed.y + .14*glint);
+  vLit = .5*glint*(1.-ambient);
+  vFog = mix(life*(.48+.38*aSeed.y+.14*glint),
+             .53*depth*smoothstep(0.,.16,depth)*(1.-smoothstep(.86,1.,depth)),ambient);
+
 }`;
 
 // Grains of sand, not dots: each one an irregular little stone, a different size and shade.
@@ -142,6 +159,9 @@ async function start() {
   const chapters = [...document.querySelectorAll('[data-to]')];
   const rail = document.querySelector('.rail');
   const beats = [...track.querySelectorAll('.beat')];
+  const words = beats.map(el => [...el.querySelectorAll('.beat-word')]);
+  const details = beats.map(el => el.querySelector('.beat-line'));
+  const portrait = matchMedia('(max-width: 760px)');
   let top = 0;
   let screen = 1;
 
@@ -170,6 +190,7 @@ async function start() {
   score.init(document.querySelector('[data-sound-toggle]'), isCalm, false);
   const tone = createTone();
   const cursor = startCursor();
+  const opened = performance.now();
   let shown = -1;
   const frame = (now) => {
     requestAnimationFrame(frame);
@@ -191,13 +212,23 @@ async function start() {
       shown = at;
     }
     const local = p - at;
-    const enter = at === 0 ? 1 : ease(ramp(local, 0, .24));
-    const exit = at === beats.length - 1 ? 1 : 1 - ease(ramp(local, .72, 1));
+    const first = at === 0;
+    const final = at === beats.length - 1;
+    const entrance = first ? ramp(now - opened, 0, 780) : ramp(local, .06, .40);
+    const departure = final ? 0 : ease(ramp(local, .67, .94));
+    const detail = first ? ease(ramp(now - opened, 380, 980)) : ease(ramp(local, .28, .48));
     const el = beats[at];
-    el.style.opacity = enter * exit;
-    const detail = at === 0 ? 1 : ease(ramp(local, .12, .36));
-    el.querySelector('.beat-line').style.opacity = detail;
-    el.querySelector('.beat-key').style.transform = `translateY(${(1-enter)*18 - (1-exit)*10}px)`;
+    const distance = portrait.matches ? screen * .68 : screen * .35;
+    const travel = (1 - ease(entrance)) * (first ? 32 : distance) - departure * distance;
+    el.style.setProperty('--travel', `${travel}px`);
+    el.style.opacity = 1 - departure;
+    details[at].style.opacity = detail;
+    const link = el.querySelector('.beat-on');
+    if (link) link.style.opacity = detail;
+    words[at].forEach((word, i, list) => {
+      const offset = i / list.length * .58;
+      word.style.opacity = ease(ramp(entrance, offset, offset + .42));
+    });
     // As the close comes up, the dust fades and the desert takes over; the beat's tone fades with it.
     const { walk, focus, ground } = close.tick(now, scrollY, cursor);
     const handover = ramp(scrollY, close.top - vh * 1.2, close.top - vh * 0.3);

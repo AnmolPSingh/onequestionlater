@@ -18,7 +18,7 @@ const n = (i: number) => `${pad(i)} / ${pad(BEATS)}`;
       {chapters.map(({ title, line }, i) => {
         const Heading = i === 0 ? 'h1' : 'h2';
         return <section class="beat" id={`b-${pad(i + 1)}`} data-count={n(i + 1)}>
-          <Heading class="beat-key">{title}</Heading>
+          <Heading class="beat-key">{title.split(' ').map((word, i) => <>{i > 0 && ' '}<span class="beat-word">{word}</span></>)}</Heading>
           <p class="beat-line">{line}</p>
           {i === BEATS - 1 && <a class="beat-on label" href="/#work">Explore the work &rarr;</a>}
         </section>;

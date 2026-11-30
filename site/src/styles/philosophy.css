@@ -8,6 +8,13 @@
 .journey-on .journey { height: calc((var(--beats) + 1) * 100svh); }
 .journey-on .journey-stage { height: 100svh; position: sticky; top: 0; overflow: hidden; }
 .journey-on .beat { position: absolute; left: max(7vw, var(--gutter)); bottom: 15%; width: 52%; padding: 0; opacity: 0; visibility: hidden; text-shadow: 0 1px 18px var(--ink); }
+.journey-on .beat { translate: 0 var(--travel, 0px); }
+.journey-on .beat-word { display: inline-block; }
+@media (min-width: 761px) {
+  .journey-on .beat:first-of-type { display: grid; grid-template-columns: 1fr minmax(12rem, 20%); align-items: end; gap: 6vw; width: 84%; }
+  .journey-on .beat:first-of-type .beat-key { text-transform: uppercase; max-width: 10ch; }
+  .journey-on .beat:nth-of-type(2) { left: 53%; width: 40%; }
+}
 .journey-on .beat.on { visibility: visible; }
 .journey-on .beat:last-of-type { left: 50%; bottom: 18%; transform: translateX(-50%); text-align: center; }
 .beat:last-of-type > * { margin-inline: auto; }
@@ -22,4 +29,11 @@
   .journey-on .beat:last-of-type { bottom: 13%; }
   .journey-on .rail { display: none; }
   .beat-key { font-size: clamp(2.2rem, 9vw, 3.5rem); }
+}
+
+@media (max-width: 760px) {
+  .journey-on .beat { bottom: 18%; }
+  .journey-on .beat:first-of-type .beat-key { max-width: 9ch; text-transform: uppercase; }
+  .journey-on .beat-key { font-weight: 550; line-height: 1.03; }
+  .journey-on .beat-line { max-width: 34ch; }
 }
