@@ -93,6 +93,9 @@ export function createClose(scene, lenis, particles) {
         lead.style.opacity = (ramp(y, top - vh * 0.15, top + vh * 0.12) * (1 - ramp(walking, 0.03, 0.16))).toFixed(3);
         title.style.opacity = ramp(y, top + vh * (HOLD + WALK * 0.96), top + vh * (HOLD + WALK + 0.2));
         details.style.opacity = ramp(y, top + vh * (HOLD + WALK + 0.3), top + vh * END);
+        // Only what can be seen can be clicked: the pinned layers sit on top of each other.
+        lead.classList.toggle('live', +lead.style.opacity > 0.5);
+        details.classList.toggle('live', +details.style.opacity > 0.5);
         root.classList.toggle('whiteout', light > 0.55);
         if (light > 0.01) whale.draw(now, cursor.on ? [cursor.x, cursor.y] : null);
       }

@@ -10,13 +10,16 @@ let word = 0;
 <header class="site-header label">
   <div class="identity" data-identity>
     <a class="wordmark" href="/" data-wordmark>{SITE_NAME.toLowerCase()}</a>
-    <div class="thought" data-thought>
+    <div class="thought" id="thought" data-thought>
       <p>
         {thought.map((line) => (
           <span class="thought-line">{line.split(' ').map((w) => <span class="thought-word" style={`--w:${word++}`}>{w} </span>)}</span>
         ))}
       </p>
-      <a class="thought-link" href="/philosophy" style={`--w:${word + 3}`}>Explore the philosophy <span aria-hidden="true">&rarr;</span></a>
+      <div class="thought-choices">
+        <a class="thought-link" href="/philosophy" style={`--w:${word + 3}`}>Explore the philosophy <span aria-hidden="true">&rarr;</span></a>
+        <a class="thought-link thought-home" href="/" style={`--w:${word + 5}`}>Maybe later, take me home</a>
+      </div>
     </div>
   </div>
   {!plain && (
@@ -35,14 +38,26 @@ let word = 0;
 </header>
 
 <script>
-  // No hover on a touch screen: the first tap on the name opens the thought, the second follows the link.
+  // The name doesn't go straight home: a click or tap opens the thought, which offers the philosophy or
+  // the way home. Without JS the name is still a plain link home.
   const identity = document.querySelector('[data-identity]');
-  if (identity && matchMedia('(hover: none)').matches) {
-    identity.querySelector('[data-wordmark]').addEventListener('click', (e) => {
-      if (identity.classList.contains('open')) return;
+  const wordmark = identity?.querySelector('[data-wordmark]');
+  if (identity && wordmark) {
+    const setOpen = (open) => {
+      identity.classList.toggle('open', open);
+      wordmark.setAttribute('aria-expanded', String(open));
+    };
+    wordmark.setAttribute('aria-controls', 'thought');
+    setOpen(false);
+    wordmark.addEventListener('click', (e) => {
       e.preventDefault();
-      identity.classList.add('open');
+      setOpen(true);
     });
-    document.addEventListener('pointerdown', (e) => { if (!identity.contains(e.target)) identity.classList.remove('open'); });
+    document.addEventListener('pointerdown', (e) => { if (!identity.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !identity.contains(document.activeElement)) return;
+      setOpen(false);
+      wordmark.blur();
+    });
   }
 </script>
