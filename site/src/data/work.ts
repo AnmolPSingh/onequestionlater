@@ -6,6 +6,7 @@ import talking from '../assets/work/talking-philanthropy-site.png';
 import intelligence from '../assets/work/philanthropic-intelligence-site.png';
 import gpSite from '../assets/work/gp-site.png';
 import systems from '../assets/work/systems-network-poster.png';
+import tpPhone from '../assets/work/tp-checkin-phone.jpg';
 import alumnus from '../assets/linkedin/isdi-alumnus-1.jpg';
 import jivamoda from '../assets/photos/jivamoda.jpg';
 import expobazaar from '../assets/photos/startup-delhi-fair-namecard.jpg';
@@ -57,6 +58,8 @@ export const RELEASES: Release[] = [
     summary: 'I built the app that ran the Talking Philanthropy Geneva Summit. Guests checked in with their name, carried their pass on their phone, and found each lanyard ready before they reached the desk. Then the same app ran their day: the programme, the people, questions for the panels and time with the team.',
     figure: 'tp-geneva-app',
     flow: ['Check in', 'Scan', 'Given', 'Meet', 'Ask', 'Book'],
+    cover: tpPhone,
+    coverAlt: "A phone at the Summit's check-in desk, open on the guests not yet arrived, each with a Check in button. Their names are blurred.",
     media: [
       { src: '/media/tp-checkin', poster: '/media/tp-checkin.jpg', captions: '/media/tp-checkin.vtt', title: 'Check-in, from the scan to the lanyard' },
       { src: '/media/tp-features', poster: '/media/tp-features.jpg', captions: '/media/tp-features.vtt', title: 'The whole summit, in one app' },
